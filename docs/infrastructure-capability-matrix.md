@@ -28,3 +28,17 @@ For each existing repo record owner, default branch, scope, dependencies, licens
 
 ## First integration gate
 One durable application, local to three-node fleet, with recovery, migration, compatible upgrade and telemetry. Test on self-hostable infrastructure without mandatory Kubernetes. See https://github.com/atto-lang/atto-roadmap for research direction.
+
+## First implementation evidence
+
+All rows below are PARTIAL against the full platform target. The linked Rust CI jobs ran successfully on the reviewed PR heads; the linked commits are the merged source revisions. No current row proves actual distributed failover.
+
+| Capability | Merged source | CI run | Scope and gap |
+|---|---|---|---|
+| Epoch fencing | [atto-fencing.rs](https://github.com/atto-open-infra/atto-fencing.rs/commit/29106fded415c5804d58706a8827b6b951f112cb) | [Passed](https://github.com/atto-open-infra/atto-fencing.rs/actions/runs/52187529005) | In-memory epoch rejection and overflow tests; no distributed authority |
+| Local actor state | [atto-storage-sqlite.rs](https://github.com/atto-open-infra/atto-storage-sqlite.rs/commit/576de29257f2979c85030a8cce05459efca324e9) | [Passed](https://github.com/atto-open-infra/atto-storage-sqlite.rs/actions/runs/52194229010) | SQLite reopen and stale-write/revision checks; no cross-node authority |
+| Conditional writes | [atto-object-store.rs](https://github.com/atto-open-infra/atto-object-store.rs/commit/401689d9b568f9afca3654e0006a25e2abb3cc9c) | [Passed](https://github.com/atto-open-infra/atto-object-store.rs/actions/runs/52194230895) | MemoryStore CAS tests; live provider adapter absent |
+| Snapshot publication | [atto-checkpoint.rs](https://github.com/atto-open-infra/atto-checkpoint.rs/commit/5f36fc4db8bfb0027059003fd221c00078e7e279) | [Passed](https://github.com/atto-open-infra/atto-checkpoint.rs/actions/runs/52194436118) | Versioned manifest, checksum and CAS-race tests; no actual remote durability |
+| Simulation | [atto-open-infra-simulation](https://github.com/atto-open-infra/atto-open-infra-simulation/commit/e1bb3c2e3301440945d433e2110b2beaf30dba94) | [Passed](https://github.com/atto-open-infra/atto-open-infra-simulation/actions/runs/52187559831) | Seeded event ordering only; no simulated network execution |
+
+The cross-component [SQLite/checkpoint conformance PR](https://github.com/atto-open-infra/atto-open-infra-conformance/pull/3) pins the merged component revisions. Qualification of real remote storage, crash durability, network partitions and actor migration remains outstanding.
