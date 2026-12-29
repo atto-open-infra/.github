@@ -98,3 +98,23 @@ Use the handoff profile only with a trusted coordinator. Drain admissions and ex
 The quorum profile relies on fixed trusted membership, authorized requests, durable non-rollbackable journals and exclusive control over authority mutations. Each voter must check policy and derive the transition independently. Direct legacy writes bypass this profile. After a lost response, reuse the original intent and reconcile the committed record. A split vote can leave an actor permanently unavailable. Do not clear votes or lower the threshold to resume service.
 
 The evidence remains PARTIAL for Atto Fabric. Live AWS, R2 and GCS tests, independent signer hosts and authenticated transport, real provider reconciliation, OresVM heap restoration and cross-compiler qualification remain open.
+
+## Replicated authority, routing and storage experiments, 29 December 2026
+
+| Capability | Change | CI | Tested scope and limits |
+|---|---|---|---|
+| Replicated control records | [atto-consensus.rs #4](https://github.com/atto-open-infra/atto-consensus.rs/pull/4) | [Passed](https://github.com/atto-open-infra/atto-consensus.rs/actions/runs/52618572538) | Opt-in etcd adapter, mutual TLS and 256 KiB records. Killed the leader of three local members, transferred ownership, removed quorum, checked write rejection and recovered on both rejoined members. |
+| Placement | [atto-placement.rs #3](https://github.com/atto-open-infra/atto-placement.rs/pull/3) | [Passed](https://github.com/atto-open-infra/atto-placement.rs/actions/runs/52618396211) | Tenant, capability, capacity and distinct-zone filtering. Reservation remains the caller’s responsibility. |
+| Discovery | [atto-discovery.rs #3](https://github.com/atto-open-infra/atto-discovery.rs/pull/3) | [Passed](https://github.com/atto-open-infra/atto-discovery.rs/actions/runs/52618399828) | Reject stale ownership and same-epoch wake notifications. Scope the directory and backing store by tenant. |
+| Routing | [atto-router.rs #3](https://github.com/atto-open-infra/atto-router.rs/pull/3) | [Passed](https://github.com/atto-open-infra/atto-router.rs/actions/runs/52618584286) | One retry after explicit stale rejection and a newer epoch. Ambiguous replies require reconciliation. |
+| Order example | [atto-open-infra-examples #9](https://github.com/atto-open-infra/atto-open-infra-examples/pull/9) | [Passed](https://github.com/atto-open-infra/atto-open-infra-examples/actions/runs/52618891125) | Local mock payment, redirect, lost reply, reopen and deduplication. Run cargo run --example order. |
+| Bounded verification | [atto-open-infra-verification #3](https://github.com/atto-open-infra/atto-open-infra-verification/pull/3) | [Passed](https://github.com/atto-open-infra/atto-open-infra-verification/actions/runs/52618709038) | TLC explored 1,680 distinct states for one epoch. Lowering the threshold to one violated the single-certificate invariant as expected. |
+| Durability profiles | [atto-storage.rs #3](https://github.com/atto-open-infra/atto-storage.rs/pull/3) | [Passed](https://github.com/atto-open-infra/atto-storage.rs/actions/runs/52619305562) | Host policy verifies evidence for a single operation. Trusted receipt provenance and membership are preconditions. |
+| Incremental ledger upload | [atto-sqlite-replication.rs #8](https://github.com/atto-open-infra/atto-sqlite-replication.rs/pull/8) | [Passed](https://github.com/atto-open-infra/atto-sqlite-replication.rs/actions/runs/52619484046) | An edit in a 320 KiB payload required two 64 KiB block uploads, excluding indexes. Full reads remain necessary. No remote block deletion. |
+| Local sandbox forks | [atto-storage-sqlite.rs #8](https://github.com/atto-open-infra/atto-storage-sqlite.rs/pull/8) | [Passed](https://github.com/atto-open-infra/atto-storage-sqlite.rs/actions/runs/52619626707) | Nested copy-on-write payloads, bounded orphan deletion, persistent tombstones and rollback. No live mailbox, authority or runtime heap transfer. |
+
+### Deployment boundaries
+
+The Raft test ran on one host. Configure a dedicated CA per cluster, a trusted cluster ID and least-privilege credentials. The adapter checks the response cluster ID. It cannot undo a write sent to a misconfigured endpoint. After timeouts reconcile the committed record before retrying. The signed ownership profile and the etcd control store have separate qualification tests. A majority of ownership votes does not establish payload replication.
+
+Open gates include independent machines and signer processes, key rotation, membership changes, tenant authorization, end-to-end failover of the order workload, real provider reconciliation, live cloud storage, remote reclamation, OresVM restoration and cross-compiler qualification.
